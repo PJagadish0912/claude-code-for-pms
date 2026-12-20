@@ -6,7 +6,8 @@ notification, produced with two reusable Claude Code skills.
 ## Plan
 - [x] Repo structure, `CLAUDE.md` rules, build log, fictional product brief
 - [x] Skill: [`prd-writer`](../.claude/skills/prd-writer/SKILL.md) (messy notes → structured PRD, open questions flagged)
-- [x] Tested on 2 different inputs, fixed, re-tested ([results](examples/prd-writer/))
+- [x] Tested on 4 inputs across 3 versions, including notes from a process that never saw the skill ([results](examples/prd-writer/))
+- [ ] Test on notes written by a real person
 - [ ] Skill: `user-story-writer` (feature → stories with acceptance criteria, INVEST check)
 - [ ] Design notes (below), rewritten in my own words
 
@@ -35,5 +36,14 @@ To use it in another project, copy `.claude/skills/prd-writer/` into that projec
   said them. Scope is the PM's call, so v2 marks them `(proposed)`.
 - **v1 invented a conflict.** It framed "optional vs on by default" as a disagreement no
   one in the notes had. v2 only flags conflicts where both sides are in the notes.
-- **Not solved yet:** the same skill sometimes skips the **Conflict** label. Re-running until it
-  looks right would hide that, so it's logged as a week 3 eval case instead.
+- **The same overstep hid in a second place.** After fixing non-goals, a review showed the
+  skill still set Must/Should/Could priorities on its own. Same problem, different column.
+  v3 marks them `(proposed)`.
+- **More questions isn't more helpful.** v1 and v2 produced 8–9 open questions. A PM acts on
+  the top few, so v3 caps them at 5, ordered by what blocks the work, with the rest in "Later".
+- **Test notes written by the skill's author are biased.** They're tidier than real notes.
+  So one input came from a separate process that never saw the skill. On those notes the
+  skill surfaced a buried customer quote as the #1 open question: arguably the real
+  product. Notes from a real person are still the most honest test.
+- **A thin input is a feature, not a failure.** "Add AI, maybe a chatbot, competitors have
+  one" now gets 3 sharp questions instead of a confident-looking PRD built on nothing.

@@ -1,4 +1,4 @@
-# PRD: Technician on the way notifications
+# PRD: Technician on the way notification
 
 | | |
 |---|---|
@@ -7,86 +7,86 @@
 | Last updated | 2026-12-20 |
 
 ## 1. Problem
-- **Who:** Customers of small repair businesses on FieldFix. Support and dispatch carry the cost.
-- **What:** After the booking confirmation, the customer hears nothing until the technician "knocks on door".
-- **Evidence (from notes):**
-  - Support says the #1 ticket type is "where is my technician", "maybe 30-40% of tickets". The support lead thinks it's higher.
-  - Dispatch: "we already call customers when running late but only if we remember". Updates are manual and inconsistent.
-- **Why now:** The notes say "need this before spring busy season".
-- *The notes start from a solution (SMS with ETA). The problem above is rebuilt from support and dispatch comments and needs validating against real ticket data.*
+- **Who:** Customers of small repair businesses who use FieldFix, plus the support and dispatch staff who answer their questions.
+- **What:** After the booking confirmation, customers hear nothing until the technician arrives. In the notes: "customers get booking confirmation then nothing until tech knocks on door."
+- **Evidence:**
+  - Support says the #1 ticket type is "where is my technician", "maybe 30-40% of tickets". The support lead "thinks it's more". This is an estimate and needs checking against ticket data.
+  - Dispatch: "we already call customers when running late but only if we remember."
+- **Why now:** The notes say this is needed "before spring busy season". The exact date is TBD.
+- ⚠️ The notes mostly describe the solution (an SMS with an ETA). The problem above is pieced together from the support and dispatch comments and needs validating.
 
 ## 2. Users and use cases
 **Primary:** Customer. **Secondary:** Owner/dispatcher, Technician.
 
-- As a **customer**, I want a message when my technician is on the way, with an ETA, so that I know when to expect them and don't have to contact support.
-- As a **customer**, I want to hear if my technician is delayed after I got an ETA, so that I can plan around it.
-- As an **owner**, I want to turn notifications on or off for my business, so that I control SMS costs.
-- As a **technician**, I want my location shared only while I'm driving to a job, so that I'm not tracked all day.
+- As a **customer**, I want to know when my technician has set off and roughly when they'll arrive, so that I don't have to contact support to ask.
+- As a **customer**, I want to hear if the technician is delayed after I've been given an ETA, so that I can plan around it.
+- As an **owner**, I want to choose whether my business sends these notifications, so that I can control messaging costs.
+- As a **technician**, I want my location shared only while I'm on my way to a job, so that I'm not tracked all day.
 
 ## 3. Goals and success metrics
 - **Goals:**
-  - Customers know when their technician will arrive without having to ask.
-  - Fewer "where is my technician" contacts.
-  - Fewer no-shows where the customer isn't home.
+  - Fewer customers contacting support to ask when their technician will arrive.
+  - Possibly fewer no-shows where the customer isn't home. The notes say it "could" help, so this is a hypothesis.
 - **Metrics:**
-  - Share of support tickets that are "where is my technician": baseline TBD (support estimates 30–40%, possibly more) → target TBD
-  - No-show rate (customer not home): baseline TBD → target TBD
-  - Dispatcher manual "running late" calls per week: baseline TBD → target TBD
-- **Guardrail:** Messaging cost per business must stay within an agreed limit (TBD).
+  - Share of support tickets that are "where is my technician": baseline TBD (estimated at 30-40%+) → target TBD
+  - Customer-not-home no-show rate: baseline TBD → target TBD
+- **Guardrail:** Messaging cost per business must not go above TBD.
 
 ## 4. Non-goals
-- All-day or off-shift technician location tracking. The notes say tracking applies only while en route.
-- A live map link like ride apps (proposed; the notes say "maybe")
-- WhatsApp or other channels besides SMS in v1 (proposed)
+- Tracking technicians' location outside the en-route window (proposed; based on the technician privacy concern)
 - Two-way messaging between customer and technician (proposed)
-- Automated rescheduling when a technician is delayed (proposed)
+- Rescheduling or cancelling from the notification (proposed)
+- Making notifications mandatory for every business (proposed; based on the owner wanting it optional)
 
 ## 5. Proposed solution
-The customer gets an SMS with an ETA when the technician leaves their previous job. A live map link was mentioned as a possibility. Owners can switch the feature on or off for their business.
+The notes describe this: when a technician leaves their previous job, the customer gets an SMS with an ETA, possibly with a live map link like ride-hailing apps.
 
-**Key flow:**
-1. Owner turns on "on the way" notifications for their business.
-2. Technician finishes the previous job and heads to the next one.
-3. FieldFix sends the next customer an SMS with an ETA, and possibly a live map link.
-4. Location sharing stops when the technician arrives.
-5. If the technician is delayed after the ETA was sent: behaviour TBD (see Open questions).
+Key flow:
+1. The owner turns on "technician on the way" notifications for their business.
+2. The technician finishes their previous job and sets off to the next one.
+3. The customer receives a message saying the technician is on the way, with an ETA (and maybe a live map link).
+4. If the technician is delayed after the ETA was sent, the customer is updated. The exact behaviour is TBD (see Open question 1).
+5. On arrival, location sharing for that trip stops.
 
 ## 6. Requirements
-| # | Requirement | Priority (Must/Should/Could) | Source |
+| # | Requirement | Priority | Source |
 |---|---|---|---|
-| 1 | Send the customer an SMS with an ETA when the technician leaves the previous job | Must | Notes: "SMS when tech leaves previous job, with ETA" |
-| 2 | Owner can turn notifications on or off per business | Must | Notes: owner "wants it to be optional per business" |
-| 3 | Technician location is used only while en route, never all day | Must | Notes: tech privacy concern |
-| 4 | Tell the customer if the ETA changes significantly after it was sent | Should | Notes: "what if tech gets delayed after ETA sent?" (behaviour inferred) |
-| 5 | Live map link in the message | Could | Notes: "maybe live map link like ride apps" |
-| 6 | WhatsApp as an alternative channel in some markets | Could | Notes: "someone mentioned whatsapp" |
+| 1 | Send the customer a message with an ETA when the technician leaves their previous job | Must (proposed) | Notes: "SMS when tech leaves previous job, with ETA" |
+| 2 | Owner can switch notifications on or off for their business | Must (proposed) | Notes: owner "wants it to be optional per business" |
+| 3 | Technician location is shared only while en route | Must (proposed) | Notes: "techs don't want to be tracked all day, only when en route??" |
+| 4 | Notify the customer if the technician is delayed after the ETA was sent | Should (proposed) | Notes: "Q: what if tech gets delayed after ETA sent?"; dispatch late calls "only if we remember" |
+| 5 | Include a live map link in the message | Could (proposed) | Notes: "maybe live map link like ride apps" |
+| 6 | Support WhatsApp as a channel in some markets | Could (proposed) | Notes: "someone mentioned whatsapp instead of sms in some markets" |
 
 ## 7. Risks and dependencies
-- **Deadline:** Must ship before spring busy season. The exact date is TBD.
-- **Cost:** SMS volume adds cost per business. The owner has already raised this.
-- **Technician trust:** If tracking feels intrusive, technicians may resist using the feature.
-- **ETA accuracy:** A wrong ETA could create the same "where is my technician" tickets it is meant to prevent.
-- **Dependencies:** An SMS provider, technician location or a "leaving job" signal from the technician app, and an ETA source. All TBD.
+- **SMS cost:** The owner is worried about it. Each extra message, such as delay updates, adds to the cost.
+- **Technician trust and privacy:** If location sharing feels like all-day tracking, technicians may resist it.
+- **Wrong ETAs:** A missed ETA with no update could create more "where is my technician" tickets, not fewer.
+- **Deadline:** It has to ship before spring busy season. The date is TBD.
+- **Dependencies:** An SMS (and maybe WhatsApp) messaging provider, and location access from the technician app.
 
 ## 8. Assumptions
-- A large share of "where is my technician" tickets come from customers who have no ETA. *Check by sampling tickets.*
-- Technicians reliably mark a job complete or "en route" in the app, so the message can be triggered. *Check current app usage.*
-- Customers have a mobile number on file that can receive SMS. *Check booking data.*
-- Telling customers in advance reduces the "customer not home" no-shows. *Check no-show reasons.*
-- SMS is the right default channel in FieldFix's main markets. *Check with owners or by market.*
+- Customer mobile numbers are captured for most bookings (check booking data).
+- FieldFix can tell when a technician leaves a job, either automatically or because the technician marks it (check the technician app flow).
+- An ETA accurate enough to be useful can be worked out from the technician's location (check with a prototype).
+- Proactive updates will reduce "where is my technician" contacts (check with a pilot).
+- Customers read and trust SMS from their repair business (check with customer feedback).
 
 ## 9. Open questions
-1. **Conflict:** How big is the problem? Support says "maybe 30-40%" of tickets, but the support lead thinks it's more. Pull the actual ticket breakdown. *(Support lead)*
-2. What should happen when a technician is delayed after the ETA was sent? Auto-update, dispatcher alert, or both? *(Dispatch / PM)*
-3. Is a live map link in scope for v1, or is an ETA in text enough? *(PM)*
-4. How much SMS cost is acceptable per business, and is opt-in or opt-out the default? *(Owner)*
-5. Which markets need WhatsApp instead of SMS, and is that v1? *(PM / owners in those markets)*
-6. Is "en route only" tracking enough for technicians? Should they see when they are being shared? *(Technicians)*
-7. What is the exact spring launch date? *(PM / leadership)*
-8. Who is the PRD author and owner? *(PM)*
+1. What should happen when a technician is delayed after the ETA was sent? Should the update be automatic, sent by dispatch, or happen at a set threshold? (Dispatch / PM)
+2. Is the live map link in scope for the first release, given the technician privacy concern? Or is an ETA-only message enough? (Technicians / Owner / PM)
+3. What do businesses accept on SMS cost? Should notifications be on or off by default, and who pays? (Owner)
+4. Which markets need WhatsApp instead of SMS, and is WhatsApp needed for the first release? (PM / Owner)
+5. What is the real share of "where is my technician" tickets, and when does spring busy season start? (Support lead / Owner)
+
+**Later:**
+- How should the first job of the day be handled, when there's no previous job to leave from?
+- Can customers opt out of these messages?
+- How will "customer not home" no-shows be measured today?
 
 ---
 
-- **9 open questions** (8 numbered, plus an ETA-source dependency in Risks); 1 is a labelled conflict about how big the problem is.
-- **Riskiest assumption:** Technicians reliably signal when they leave a job; without that there's no trigger and no accurate ETA.
-- **Answer first:** How much of the support load is actually "where is my technician"? Pull real ticket data so you have a baseline and know the feature is worth the spring deadline.
+**Summary**
+- **Open questions:** 5 open questions, plus 3 more for later.
+- **Riskiest assumption:** that proactive ETA messages will actually reduce "where is my technician" tickets, when a wrong ETA could make them go up.
+- **Answer first:** what happens when a technician is delayed after the ETA has been sent.

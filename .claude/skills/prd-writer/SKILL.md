@@ -13,8 +13,11 @@ honesty**, not padding: a short PRD with clear open questions beats a long one t
 - Product context if the repo has it (e.g. a product brief). Read it before writing.
 
 If the notes are too thin to name **the user, the problem and one goal**, stop and ask up to
-3 questions instead of writing. Otherwise write the draft and put remaining gaps in
-Open questions; don't block on details.
+3 questions instead of writing. Do not write a PRD, not even a partial one. Otherwise
+write the draft and put remaining gaps in Open questions; don't block on details.
+
+**Scope:** this skill writes a *new* PRD. If asked to update an existing PRD, say that's out
+of scope for this skill and offer to write a fresh draft from the new notes instead.
 
 ## Rules
 1. **Never invent facts.** No made-up numbers, research, quotes, deadlines, owners or
@@ -27,9 +30,10 @@ Open questions; don't block on details.
 4. **Metrics need a baseline and a target.** Write them as
    `metric: baseline TBD → target TBD` when the notes don't give values. Include one
    guardrail metric (something that must not get worse).
-5. **Explicit non-goals, proposed not decided.** Always list what is out of scope; it
-   prevents scope creep later. Scope is the PM's call: mark each non-goal the notes don't
-   state as `(proposed)` so the author confirms or deletes it.
+5. **Scope and priority are the PM's call.** Always list non-goals; they prevent scope creep.
+   Mark each non-goal the notes don't state as `(proposed)`. Likewise, requirement
+   priorities are proposals: only write a plain Must/Should/Could if the notes state it;
+   otherwise write e.g. `Must (proposed)`.
 6. **Keep it short.** Aim for 1–2 pages. Bullets over paragraphs. No filler sections.
 7. **Preserve conflicts, don't create them.** If the notes disagree (e.g. two stakeholders
    want different things), don't pick a winner silently: show both under Open questions,
@@ -66,7 +70,7 @@ The solution as described in the notes, at the level of user-facing behaviour.
 Key flows as numbered steps. No implementation design unless the notes require it.
 
 ## 6. Requirements
-| # | Requirement | Priority (Must/Should/Could) | Source |
+| # | Requirement | Priority (Must/Should/Could, "(proposed)" unless the notes state it) | Source |
 |---|---|---|---|
 Source = where in the notes it came from, or "inferred".
 
@@ -76,7 +80,10 @@ Source = where in the notes it came from, or "inferred".
 Things inferred, not stated. Each one should be checkable.
 
 ## 9. Open questions
-Numbered, each with who could answer it (role, not a made-up name) if the notes suggest one.
+At most 5, ordered by how much each blocks the work (the first one blocks the most).
+Each with who could answer it (role, not a made-up name) if the notes suggest one.
+
+**Later** (optional): any further questions, one line each, that don't block the next step.
 ```
 
 ## After writing
