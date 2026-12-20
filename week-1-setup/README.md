@@ -8,7 +8,8 @@ notification, produced with two reusable Claude Code skills.
 - [x] Skill: [`prd-writer`](../.claude/skills/prd-writer/SKILL.md) (messy notes → structured PRD, open questions flagged)
 - [x] Tested on 4 inputs across 3 versions, including notes from a process that never saw the skill ([results](examples/prd-writer/))
 - [ ] Test on notes written by a real person
-- [ ] Skill: `user-story-writer` (feature → stories with acceptance criteria, INVEST check)
+- [x] Skill: [`user-story-writer`](../.claude/skills/user-story-writer/SKILL.md) (feature → stories with acceptance criteria, INVEST check)
+- [x] Tested on 4 inputs, including two PRDs from `prd-writer` (notes → PRD → stories) ([results](examples/user-story-writer/))
 - [ ] Design notes (below), rewritten in my own words
 
 ## How to try `prd-writer`
@@ -21,6 +22,13 @@ notification, produced with two reusable Claude Code skills.
 
 To use it in another project, copy `.claude/skills/prd-writer/` into that project's
 `.claude/skills/` folder.
+
+## How to try `user-story-writer`
+1. In the same `claude` session, ask: *"Use the user-story-writer skill on
+   week-1-setup/examples/prd-writer/output-1.md."* Or paste any feature description.
+2. Read the **Open questions** first: each names the stories it blocks, so the first
+   question is the one that unblocks the most work.
+3. Chain them: notes → `prd-writer` → review the PRD → `user-story-writer` → review the stories.
 
 ## Design notes
 
@@ -47,3 +55,8 @@ To use it in another project, copy `.claude/skills/prd-writer/` into that projec
   product. Notes from a real person are still the most honest test.
 - **A thin input is a feature, not a failure.** "Add AI, maybe a chatbot, competitors have
   one" now gets 3 sharp questions instead of a confident-looking PRD built on nothing.
+- **Lessons carry over.** `user-story-writer` was written with `prd-writer`'s fixes built in
+  from the start, and passed its first round of tests. Building the second tool took less
+  effort because the first one taught me what to guard against.
+- **Honesty has a cost.** The story outputs carry 16–27 `TBD`s each. Every one is a real gap,
+  but that's a lot to read. The next improvement is readability, not accuracy.

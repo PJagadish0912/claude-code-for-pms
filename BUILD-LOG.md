@@ -30,3 +30,15 @@ One entry per working session: what I tried, what broke, what I decided.
   never saw the skill, and a one-line "add a chatbot" input. All checks pass; minor noise
   logged (an unrelated tangent listed as a non-goal).
 - **Still to do:** test on notes written by a real person.
+
+## 2026-12-20: user-story-writer skill
+- **Tried:** wrote `user-story-writer` with prd-writer's lessons built in (no invented rules,
+  priorities proposed, at most 5 open questions, thin input → ask, no estimates).
+- **Tested:** 4 inputs in fresh `claude -p` processes, including two PRDs from prd-writer
+  (notes → PRD → stories chain), a two-line feature request and a one-line vague ask.
+- **Result:** all structural checks pass (≤8 stories, unhappy path on every story, no
+  invented numbers, every story traced to a PRD requirement). On the two-line request it
+  flagged that the product brief has no booking confirmation SMS, which the feature needs.
+- **Known issues:** PRD items marked `inferred` upstream became regular stories; 16–27 TBDs
+  per output is honest but heavy to read.
+- **Next:** rewrite design notes in my own words; test both skills on real notes.
