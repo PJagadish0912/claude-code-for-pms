@@ -71,9 +71,17 @@ class DueReminders(unittest.TestCase):
         self.assertTrue(sr.due_reminders(no_start, at("2027-06-01T08:00")))
 
     def test_message_text(self):
-        msg = sr.format_message("morning", SCHEDULE["medicines"][:1])
-        self.assertIn("Tab. A 500 mg (after food)", msg)
+        msg = sr.format_message("morning", SCHEDULE["medicines"][:1], "08:00")
+        self.assertTrue(msg.startswith("💊 Good morning! Time for your medicines (8:00 AM)"))
+        self.assertIn("• Tab. A 500 mg, after food", msg)  # name and instructions verbatim
         self.assertIn("Demo reminder", msg)
+
+    def test_greeting_and_12_hour_time_per_slot(self):
+        self.assertIn("Good evening! Time for your medicines (8:00 PM)",
+                      sr.format_message("night", [], "20:00"))
+        self.assertIn("Good night!", sr.format_message("bedtime", [], "22:00"))
+        self.assertEqual(sr.clock_12h("12:30"), "12:30 PM")
+        self.assertEqual(sr.clock_12h("00:15"), "12:15 AM")
 
 
 class Payload(unittest.TestCase):
@@ -112,7 +120,7 @@ class Payload(unittest.TestCase):
         variables = json.loads(payload["ContentVariables"])
         self.assertEqual(variables["1"], "Tue 22 Dec")
         self.assertIn("08:05", variables["2"])
-        self.assertIn("Tab. A 500 mg (after food)", variables["2"])
+        self.assertIn("Tab. A 500 mg, after food", variables["2"])
         self.assertNotIn("Demo reminder", variables["2"])
 
     def test_template_keeps_single_line_test_message(self):

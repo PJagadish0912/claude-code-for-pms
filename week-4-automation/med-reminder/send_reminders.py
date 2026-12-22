@@ -90,12 +90,25 @@ def due_reminders(schedule: dict, now: datetime) -> dict[str, list[dict]]:
     return due
 
 
-def format_message(slot: str, meds: list[dict]) -> str:
-    lines = [f"Medicine reminder ({slot}):"]
+GREETINGS = {"morning": "Good morning!", "afternoon": "Good afternoon!",
+             "night": "Good evening!", "bedtime": "Good night!"}
+
+
+def clock_12h(hhmm: str) -> str:
+    """'08:00' -> '8:00 AM', '20:00' -> '8:00 PM'."""
+    hour, minute = (int(x) for x in hhmm.split(":"))
+    return f"{hour % 12 or 12}:{minute:02d} {'AM' if hour < 12 else 'PM'}"
+
+
+def format_message(slot: str, meds: list[dict], slot_time: str | None = None) -> str:
+    """The reminder text. Medicine names and instructions are copied exactly from the
+    approved schedule (which copies the prescription); only the wording around them is ours."""
+    when = f" ({clock_12h(slot_time)})" if slot_time else ""
+    lines = [f"💊 {GREETINGS.get(slot, 'Hello!')} Time for your medicines{when}", ""]
     for med in meds:
-        note = f" ({med['instructions']})" if med.get("instructions") else ""
-        lines.append(f"- {med['name']}{note}")
-    lines.append("Demo reminder, as per the approved schedule.")
+        note = f", {med['instructions']}" if med.get("instructions") else ""
+        lines.append(f"• {med['name']}{note}")
+    lines += ["", "Reply ✅ once taken.", "(Demo reminder from an approved schedule)"]
     return "\n".join(lines)
 
 
@@ -106,9 +119,8 @@ def template_variables(body: str, now: datetime) -> dict[str, str]:
     squeezed into the template's two placeholders.
     """
     lines = body.splitlines()
-    if len(lines) > 1:  # drop the demo footer line of a reminder
-        lines = lines[:-1]
-    details = " ".join(line.strip("- ") for line in lines)
+    bullets = [line[2:] for line in lines if line.startswith("• ")]
+    details = "; ".join(bullets) if bullets else " ".join(lines)  # a test message has no bullets
     return {"1": f"{now:%a %d %b}", "2": f"{now:%H:%M}. {details}"[:1000]}
 
 
@@ -303,7 +315,7 @@ def main() -> int:
         print(f"{now:%a %H:%M}: nothing due in this slot.")
         return 0
     for slot, meds in due.items():
-        body = format_message(slot, meds)
+        body = format_message(slot, meds, schedule["slot_times"].get(slot))
         if dry_run:
             print(f"[dry run] would send at {now:%a %H:%M}:\n{body}\n")
         else:

@@ -121,3 +121,6 @@ One entry per working session: what I tried, what broke, what I decided.
   22 tests pass (3 new, with a fake Telegram server).
 - **Product call:** the content of the reminder matters more than which app it arrives in.
 - **Telegram test message arrived** (confirmed by the owner). Free, and full custom text works.
+- **Friendlier message:** greeting by time of day, 12-hour time, bullet list. Medicine names
+  and instructions stay verbatim from the approved schedule. "Reply ✅ once taken" is shown,
+  but replies aren't tracked yet. 23 tests pass.
