@@ -14,7 +14,14 @@ work, use **Actions → med-reminder → Run workflow** and pick a time of day: 
 slot's reminder once, marked as a test. To run it for real in your fork, uncomment the
 `schedule:` lines in `.github/workflows/med-reminder.yml`.
 
-<img src="demo.gif" alt="Reminders from the demo in Telegram, with the medicine names" width="300">
+## Demo
+
+A reminder arriving in Telegram, with the medicine names from the approved schedule
+(fake sample prescription; sent with the preview button, so it's marked "TEST PREVIEW"):
+
+<img src="demo.gif" alt="A medicine reminder from the demo arriving in Telegram, with the medicine names" width="300">
+
+▶️ [Watch the 4-second video (MP4)](demo.mp4)
 
 ## How it works
 
