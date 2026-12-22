@@ -76,6 +76,43 @@ class DueReminders(unittest.TestCase):
         self.assertIn("Demo reminder", msg)
 
 
+class Payload(unittest.TestCase):
+    ENV = {"TWILIO_WHATSAPP_FROM": "whatsapp:+10000000000", "REMINDER_TO": "whatsapp:+910000000000"}
+
+    def setUp(self):
+        self._saved = {k: os.environ.get(k) for k in [*self.ENV, "TWILIO_CONTENT_SID"]}
+        os.environ.update(self.ENV)
+        os.environ.pop("TWILIO_CONTENT_SID", None)
+
+    def tearDown(self):
+        for k, v in self._saved.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+
+    def test_free_text_without_template(self):
+        payload = sr.build_payload("hello", at("2026-12-22T08:00"))
+        self.assertEqual(payload["Body"], "hello")
+        self.assertNotIn("ContentSid", payload)
+
+    def test_template_on_trial(self):
+        os.environ["TWILIO_CONTENT_SID"] = "HXtest"
+        body = sr.format_message("morning", SCHEDULE["medicines"][:2])
+        payload = sr.build_payload(body, at("2026-12-22T08:05"))
+        self.assertNotIn("Body", payload)  # trial accounts reject free text
+        self.assertEqual(payload["ContentSid"], "HXtest")
+        variables = json.loads(payload["ContentVariables"])
+        self.assertEqual(variables["1"], "Tue 22 Dec")
+        self.assertIn("08:05", variables["2"])
+        self.assertIn("Tab. A 500 mg (after food)", variables["2"])
+        self.assertNotIn("Demo reminder", variables["2"])
+
+    def test_template_keeps_single_line_test_message(self):
+        variables = sr.template_variables("Connection works.", at("2026-12-22T08:05"))
+        self.assertIn("Connection works.", variables["2"])
+
+
 class ApprovalGate(unittest.TestCase):
     def run_script(self, schedule: dict, now: str) -> subprocess.CompletedProcess:
         with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:

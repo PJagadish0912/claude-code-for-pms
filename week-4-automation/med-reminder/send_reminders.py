@@ -94,12 +94,36 @@ def format_message(slot: str, meds: list[dict]) -> str:
     return "\n".join(lines)
 
 
-def send_whatsapp(body: str) -> str:
+def template_variables(body: str, now: datetime) -> dict[str, str]:
+    """Fit our message into Twilio's 2-variable trial template ({{1}} = date, {{2}} = details).
+
+    Trial accounts may only send Twilio-provided templates, so the reminder text is
+    squeezed into the template's two placeholders.
+    """
+    lines = body.splitlines()
+    if len(lines) > 1:  # drop the demo footer line of a reminder
+        lines = lines[:-1]
+    details = " ".join(line.strip("- ") for line in lines)
+    return {"1": f"{now:%a %d %b}", "2": f"{now:%H:%M}. {details}"[:1000]}
+
+
+def build_payload(body: str, now: datetime) -> dict[str, str]:
+    """Twilio request fields. With TWILIO_CONTENT_SID set, send a template (needed on trial
+    accounts); otherwise send free text (works with an approved, non-trial WhatsApp sender)."""
+    payload = {"From": os.environ["TWILIO_WHATSAPP_FROM"], "To": os.environ["REMINDER_TO"]}
+    content_sid = os.environ.get("TWILIO_CONTENT_SID")
+    if content_sid:
+        payload["ContentSid"] = content_sid
+        payload["ContentVariables"] = json.dumps(template_variables(body, now))
+    else:
+        payload["Body"] = body
+    return payload
+
+
+def send_whatsapp(body: str, now: datetime | None = None) -> str:
     sid = os.environ["TWILIO_ACCOUNT_SID"]
     token = os.environ["TWILIO_AUTH_TOKEN"]
-    data = urllib.parse.urlencode(
-        {"From": os.environ["TWILIO_WHATSAPP_FROM"], "To": os.environ["REMINDER_TO"], "Body": body}
-    ).encode()
+    data = urllib.parse.urlencode(build_payload(body, now or datetime.now())).encode()
     req = urllib.request.Request(
         f"https://api.twilio.com/2010-04-01/Accounts/{sid}/Messages.json", data=data
     )
@@ -130,7 +154,7 @@ def main() -> int:
         if os.environ.get("DRY_RUN") == "1":
             print(f"[dry run] would send test message:\n{body}")
         else:
-            print(f"Sent test message, Twilio message {send_whatsapp(body)}")
+            print(f"Sent test message, Twilio message {send_whatsapp(body, datetime.now(ZoneInfo('Asia/Kolkata')))}")
         return 0
 
     path = Path(os.environ.get("SCHEDULE", HERE / "schedule.json"))
@@ -149,7 +173,7 @@ def main() -> int:
         if dry_run:
             print(f"[dry run] would send at {now:%a %H:%M}:\n{body}\n")
         else:
-            print(f"Sent {slot} reminder, Twilio message {send_whatsapp(body)}")
+            print(f"Sent {slot} reminder, Twilio message {send_whatsapp(body, now)}")
     return 0
 
 

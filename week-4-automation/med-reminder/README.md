@@ -68,6 +68,9 @@ start date and course-end logic, covered by tests. [Second run](sample/reader-ru
 - **Secrets:** `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`,
   `TWILIO_WHATSAPP_FROM` (e.g. `whatsapp:+14155238886`, the sandbox number),
   `REMINDER_TO` (`whatsapp:+<your number with country code>`)
+- **Trial accounts also need:** `TWILIO_CONTENT_SID`, the `HX…` template ID shown in the
+  code sample on Twilio's **Try WhatsApp** page. Trial accounts reject free-text messages
+  and only allow Twilio's own templates.
 - **Variable:** `MED_REMINDER_ENABLED` = `true`
 
 **3. Test the connection**: Actions → med-reminder → Run workflow (test message ticked).
@@ -89,4 +92,8 @@ You should get "Test from the med-reminder demo" on WhatsApp.
 - **Privacy:** this public repo contains only the fake sample. If you adapt it for real,
   keep the schedule in a **private** repository. Never commit a real prescription or
   phone number (the number lives in a GitHub secret).
+- **Trial template wording:** on a trial account the reminder is squeezed into Twilio's
+  sample template, so it reads like an appointment message (date in `{{1}}`, time and
+  medicines in `{{2}}`). Real use needs your own approved template, e.g.
+  "Time for your {{1}} medicines: {{2}}".
 - **Not built yet:** "reply 1 when taken" with an alert to a family member if there's no reply.

@@ -60,3 +60,10 @@ One entry per working session: what I tried, what broke, what I decided.
   4 GitHub secrets + `MED_REMINDER_ENABLED` set.
 - First manual test run **failed** (red). The script only reported a generic HTTP error, so
   I changed it to print Twilio's error code, message and fix link. Debugging next.
+- **Cause found:** reading the run's check annotations, Twilio said "trial accounts have
+  limited parameter access". Trial WhatsApp only allows Twilio's own templates
+  (`ContentSid`), not free text (`Body`).
+- **Fixed:** the sender now uses a template when `TWILIO_CONTENT_SID` is set, putting the
+  date and the medicines into the template's two placeholders. 15 tests pass.
+- **Lesson:** "it failed" isn't debuggable. Making the error visible on the run page was
+  the step that unblocked this.

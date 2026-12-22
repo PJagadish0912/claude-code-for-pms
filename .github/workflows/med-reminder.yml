@@ -1,7 +1,8 @@
 # Medicine reminder demo: sends WhatsApp reminders from an approved schedule.json.
 # Off by default. To switch on: Settings → Secrets and variables → Actions →
 #   Variables: MED_REMINDER_ENABLED = true
-#   Secrets:   TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_WHATSAPP_FROM, REMINDER_TO
+#   Secrets:   TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_WHATSAPP_FROM, REMINDER_TO,
+#              TWILIO_CONTENT_SID (trial accounts: the HX... template ID from Twilio)
 # Demo only, not medical software. See week-4-automation/med-reminder/README.md.
 name: med-reminder
 
@@ -40,5 +41,6 @@ jobs:
           TWILIO_AUTH_TOKEN: ${{ secrets.TWILIO_AUTH_TOKEN }}
           TWILIO_WHATSAPP_FROM: ${{ secrets.TWILIO_WHATSAPP_FROM }}
           REMINDER_TO: ${{ secrets.REMINDER_TO }}
+          TWILIO_CONTENT_SID: ${{ secrets.TWILIO_CONTENT_SID }}
           TEST_MESSAGE: ${{ github.event_name == 'workflow_dispatch' && inputs.test_message && '1' || '0' }}
         run: python week-4-automation/med-reminder/send_reminders.py
