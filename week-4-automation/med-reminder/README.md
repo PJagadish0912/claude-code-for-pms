@@ -68,7 +68,7 @@ start date and course-end logic, covered by tests. [Second run](sample/reader-ru
 - **Secrets:** `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`,
   `TWILIO_WHATSAPP_FROM` (e.g. `whatsapp:+14155238886`, the sandbox number),
   `REMINDER_TO` (`whatsapp:+<your number with country code>`)
-- **Trial accounts:** the workflow uses Twilio's public quickstart template by default
+- **Trial accounts:** the workflow uses a default template
   ID from this repo's own Twilio trial. **Replace it with yours**: add a `TWILIO_CONTENT_SID` secret with the `HX…` ID shown in the
   **API** tab of Twilio's **Try out WhatsApp → Send a message** page. Also copy the **From** number from that page: it differs per account. Trial accounts reject free-text messages
   and only allow Twilio's own templates.
