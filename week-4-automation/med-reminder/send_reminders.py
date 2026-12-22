@@ -107,10 +107,18 @@ def template_variables(body: str, now: datetime) -> dict[str, str]:
     return {"1": f"{now:%a %d %b}", "2": f"{now:%H:%M}. {details}"[:1000]}
 
 
+def whatsapp_number(raw: str) -> str:
+    """Normalise "+1 (415) 523-8886" or "whatsapp:+14155238886" to "whatsapp:+14155238886"."""
+    value = raw.strip().removeprefix("whatsapp:").strip()
+    digits = "".join(ch for ch in value if ch.isdigit())
+    return f"whatsapp:+{digits}" if digits else ""
+
+
 def build_payload(body: str, now: datetime) -> dict[str, str]:
     """Twilio request fields. With TWILIO_CONTENT_SID set, send a template (needed on trial
     accounts); otherwise send free text (works with an approved, non-trial WhatsApp sender)."""
-    payload = {"From": os.environ["TWILIO_WHATSAPP_FROM"], "To": os.environ["REMINDER_TO"]}
+    payload = {"From": whatsapp_number(os.environ["TWILIO_WHATSAPP_FROM"]),
+               "To": whatsapp_number(os.environ["REMINDER_TO"])}
     content_sid = os.environ.get("TWILIO_CONTENT_SID")
     if content_sid:
         payload["ContentSid"] = content_sid
@@ -124,8 +132,8 @@ CONFIG_CHECKS = {
     # name: (required, check, what a correct value looks like)
     "TWILIO_ACCOUNT_SID": (True, lambda v: v.startswith("AC") and len(v) == 34, "starts with AC, 34 characters"),
     "TWILIO_AUTH_TOKEN": (True, lambda v: len(v) == 32, "32 characters"),
-    "TWILIO_WHATSAPP_FROM": (True, lambda v: v.startswith("whatsapp:+") and v[10:].isdigit(), "whatsapp:+<digits>, no spaces"),
-    "REMINDER_TO": (True, lambda v: v.startswith("whatsapp:+") and v[10:].isdigit(), "whatsapp:+<country code><number>, no spaces"),
+    "TWILIO_WHATSAPP_FROM": (True, lambda v: 11 <= len(whatsapp_number(v)) - 10 <= 15, "a phone number with country code, e.g. +14155238886"),
+    "REMINDER_TO": (True, lambda v: 11 <= len(whatsapp_number(v)) - 10 <= 15, "your number with country code, e.g. +919876543210"),
     "TWILIO_CONTENT_SID": (False, lambda v: v.startswith("HX") and len(v) == 34, "starts with HX, 34 characters"),
 }
 
@@ -138,12 +146,10 @@ def config_report() -> list[str]:
         value = raw.strip()
         if not value:
             status = "MISSING" if required else "not set (needed on trial accounts)"
-        elif raw != value:
-            status = f"has extra spaces or line breaks around it; expected {expected}"
         elif not ok(value):
             status = f"WRONG FORMAT (length {len(value)}); expected {expected}"
         else:
-            status = "ok"
+            status = "ok" if raw == value else "ok (extra spaces removed automatically)"
         lines.append(f"  {name}: {status}")
     return lines
 

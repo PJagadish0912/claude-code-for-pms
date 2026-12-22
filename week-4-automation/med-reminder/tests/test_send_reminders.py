@@ -150,3 +150,20 @@ class ApprovalGate(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PhoneNumbers(unittest.TestCase):
+    def test_adds_whatsapp_prefix_and_cleans_formatting(self):
+        for raw in ["+14155238886", "whatsapp:+14155238886", "+1 (415) 523-8886", " 14155238886 "]:
+            self.assertEqual(sr.whatsapp_number(raw), "whatsapp:+14155238886", raw)
+
+    def test_config_check_accepts_numbers_without_prefix(self):
+        saved = {k: os.environ.get(k) for k in ("TWILIO_WHATSAPP_FROM", "REMINDER_TO")}
+        try:
+            os.environ.update({"TWILIO_WHATSAPP_FROM": "+14155238886", "REMINDER_TO": "+919876543210"})
+            report = "\n".join(sr.config_report())
+            self.assertIn("TWILIO_WHATSAPP_FROM: ok", report)
+            self.assertIn("REMINDER_TO: ok", report)
+        finally:
+            for k, v in saved.items():
+                os.environ.pop(k, None) if v is None else os.environ.__setitem__(k, v)
