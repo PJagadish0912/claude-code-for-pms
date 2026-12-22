@@ -124,3 +124,12 @@ One entry per working session: what I tried, what broke, what I decided.
 - **Friendlier message:** greeting by time of day, 12-hour time, bullet list. Medicine names
   and instructions stay verbatim from the approved schedule. "Reply ✅ once taken" is shown,
   but replies aren't tracked yet. 23 tests pass.
+
+## 2026-12-22: ✅ schedule approved by merge
+- Pull request #1 merged by PJagadish0912 (the human approval). `schedule.json` on `main` is now
+  the Drive-read schedule: status `approved-by-merge`, morning back at 08:00, Drive file and its
+  last-edited time recorded, temporary test note gone. 23 tests pass.
+- Full loop now proven once: Drive → Claude reads → pull request → human merges → scheduled
+  reminders on Telegram with the medicine names.
+- **Still open:** the daily task needs the Google Drive connector and this repo added in its
+  settings; the first real Telegram reminder with medicines is due in the 20:00 slot tonight.
