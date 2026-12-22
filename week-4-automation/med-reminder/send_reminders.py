@@ -120,10 +120,36 @@ def build_payload(body: str, now: datetime) -> dict[str, str]:
     return payload
 
 
-def send_whatsapp(body: str, now: datetime | None = None) -> str:
-    sid = os.environ["TWILIO_ACCOUNT_SID"]
-    token = os.environ["TWILIO_AUTH_TOKEN"]
-    data = urllib.parse.urlencode(build_payload(body, now or datetime.now())).encode()
+CONFIG_CHECKS = {
+    # name: (required, check, what a correct value looks like)
+    "TWILIO_ACCOUNT_SID": (True, lambda v: v.startswith("AC") and len(v) == 34, "starts with AC, 34 characters"),
+    "TWILIO_AUTH_TOKEN": (True, lambda v: len(v) == 32, "32 characters"),
+    "TWILIO_WHATSAPP_FROM": (True, lambda v: v.startswith("whatsapp:+") and v[10:].isdigit(), "whatsapp:+<digits>, no spaces"),
+    "REMINDER_TO": (True, lambda v: v.startswith("whatsapp:+") and v[10:].isdigit(), "whatsapp:+<country code><number>, no spaces"),
+    "TWILIO_CONTENT_SID": (False, lambda v: v.startswith("HX") and len(v) == 34, "starts with HX, 34 characters"),
+}
+
+
+def config_report() -> list[str]:
+    """One line per setting: present / format OK. Never prints the values themselves."""
+    lines = []
+    for name, (required, ok, expected) in CONFIG_CHECKS.items():
+        raw = os.environ.get(name, "")
+        value = raw.strip()
+        if not value:
+            status = "MISSING" if required else "not set (needed on trial accounts)"
+        elif raw != value:
+            status = f"has extra spaces or line breaks around it; expected {expected}"
+        elif not ok(value):
+            status = f"WRONG FORMAT (length {len(value)}); expected {expected}"
+        else:
+            status = "ok"
+        lines.append(f"  {name}: {status}")
+    return lines
+
+
+def _post(sid: str, token: str, payload: dict[str, str]) -> str:
+    data = urllib.parse.urlencode(payload).encode()
     req = urllib.request.Request(
         f"https://api.twilio.com/2010-04-01/Accounts/{sid}/Messages.json", data=data
     )
@@ -132,22 +158,53 @@ def send_whatsapp(body: str, now: datetime | None = None) -> str:
         with urllib.request.urlopen(req, timeout=30) as resp:
             return json.load(resp)["sid"]
     except urllib.error.HTTPError as err:
-        # Show Twilio's own reason (code, message, docs link); never the credentials.
         try:
             detail = json.load(err)
         except ValueError:
             detail = {}
-        raise SystemExit(
-            f"Twilio refused the message (HTTP {err.code}).\n"
-            f"  Twilio error code: {detail.get('code')}\n"
-            f"  Message: {detail.get('message')}\n"
-            f"  How to fix: {detail.get('more_info')}\n"
-            "  Common causes: a typo in a secret name or value, a missing 'whatsapp:' prefix, "
-            "or your sandbox join has expired (send the join message again)."
-        ) from None
+        raise TwilioError(err.code, detail) from None
+
+
+class TwilioError(Exception):
+    def __init__(self, status: int, detail: dict):
+        super().__init__(detail.get("message"))
+        self.status, self.detail = status, detail
+
+    def explain(self, fields: list[str]) -> str:
+        # Twilio's own reason (code, message, docs link) plus a config check; never values.
+        return "\n".join([
+            f"Twilio refused the message (HTTP {self.status}).",
+            f"  Twilio error code: {self.detail.get('code')}",
+            f"  Message: {self.detail.get('message')}",
+            f"  How to fix: {self.detail.get('more_info')}",
+            f"  Fields sent: {', '.join(fields)}",
+            "Configuration check (values hidden):",
+            *config_report(),
+        ])
+
+
+def send_whatsapp(body: str, now: datetime | None = None) -> str:
+    sid = os.environ["TWILIO_ACCOUNT_SID"].strip()
+    token = os.environ["TWILIO_AUTH_TOKEN"].strip()
+    payload = {k: v.strip() for k, v in build_payload(body, now or datetime.now()).items()}
+    try:
+        return _post(sid, token, payload)
+    except TwilioError as err:
+        trial_block = "trial accounts" in str(err.detail.get("message", ""))
+        if trial_block and "ContentVariables" in payload:
+            # Some trial accounts only allow To, From and ContentSid: retry without our text.
+            print("Trial account rejected custom text; retrying with the template's own sample text.")
+            fallback = {k: v for k, v in payload.items() if k != "ContentVariables"}
+            try:
+                return _post(sid, token, fallback)
+            except TwilioError as err2:
+                raise SystemExit(err2.explain(list(fallback))) from None
+        raise SystemExit(err.explain(list(payload))) from None
 
 
 def main() -> int:
+    print("Configuration check (values hidden):")
+    print("\n".join(config_report()))
     if os.environ.get("TEST_MESSAGE") == "1":
         # Connection check: sends a fixed message, no schedule or medicine involved.
         body = "Test from the med-reminder demo: WhatsApp connection works."
