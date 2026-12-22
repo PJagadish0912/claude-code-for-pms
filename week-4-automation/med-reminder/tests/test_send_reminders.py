@@ -76,6 +76,16 @@ class DueReminders(unittest.TestCase):
         self.assertIn("• Tab. A 500 mg, after food", msg)  # name and instructions verbatim
         self.assertIn("Demo reminder", msg)
 
+    def test_preview_sends_real_slot_now_and_respects_weekdays(self):
+        weekly = {**SCHEDULE, "medicines": SCHEDULE["medicines"] + [
+            {"name": "Cap. D3", "slots": ["morning"], "days": ["sun"]}]}
+        tuesday = sr.preview_message(weekly, "morning", at("2026-12-22T16:30"))  # any time of day
+        self.assertTrue(tuesday.startswith("🧪 TEST PREVIEW"))
+        self.assertIn("Good morning! Time for your medicines (8:00 AM)", tuesday)
+        self.assertNotIn("Cap. D3", tuesday)  # Sunday-only medicine not on a Tuesday
+        self.assertIn("Cap. D3", sr.preview_message(weekly, "morning", at("2026-12-27T16:30")))
+        self.assertIsNone(sr.preview_message({**SCHEDULE, "medicines": []}, "morning", at("2026-12-22T16:30")))
+
     def test_greeting_and_12_hour_time_per_slot(self):
         self.assertIn("Good evening! Time for your medicines (8:00 PM)",
                       sr.format_message("night", [], "20:00"))

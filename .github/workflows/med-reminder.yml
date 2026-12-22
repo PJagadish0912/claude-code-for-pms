@@ -11,10 +11,15 @@ on:
     - cron: "*/15 * * * *"   # every 15 minutes (GitHub may delay scheduled runs)
   workflow_dispatch:
     inputs:
+      preview:
+        description: "Send today's real reminder for one time of day now, marked as a test"
+        type: choice
+        options: [none, morning, afternoon, night, bedtime]
+        default: none
       test_message:
-        description: "Send a test WhatsApp message now (no medicines involved)"
+        description: "Send a simple connection test message now (no medicines involved)"
         type: boolean
-        default: true
+        default: false
 
 concurrency:
   group: med-reminder
@@ -50,4 +55,5 @@ jobs:
           # If you fork this, replace it or set a TWILIO_CONTENT_SID secret.
           TWILIO_CONTENT_SID: ${{ secrets.TWILIO_CONTENT_SID || 'HXfe5ab5f00277942d4d4200328b4d403c' }}
           TEST_MESSAGE: ${{ github.event_name == 'workflow_dispatch' && inputs.test_message && '1' || '0' }}
+          PREVIEW_SLOT: ${{ github.event_name == 'workflow_dispatch' && inputs.preview || 'none' }}
         run: python week-4-automation/med-reminder/send_reminders.py

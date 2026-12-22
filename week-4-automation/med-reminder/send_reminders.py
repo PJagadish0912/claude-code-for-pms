@@ -75,19 +75,35 @@ def still_active(med: dict, start_date: str | None, today: datetime) -> bool:
 def due_reminders(schedule: dict, now: datetime) -> dict[str, list[dict]]:
     """Return {slot_name: [medicines]} for slots whose time falls in the current 15-min slot."""
     start = slot_start(now)
-    today = DAYS[now.weekday()]
-    start_date = schedule.get("start_date")
     due: dict[str, list[dict]] = {}
     for slot, hhmm in schedule["slot_times"].items():
         hour, minute = map(int, hhmm.split(":"))
         if (hour, minute - minute % SLOT_MINUTES) != (start.hour, start.minute):
             continue
-        for med in schedule["medicines"]:
-            days = med.get("days", "daily")
-            if (slot in med["slots"] and (days == "daily" or today in days)
-                    and still_active(med, start_date, now)):
-                due.setdefault(slot, []).append(med)
+        meds = meds_for_slot(schedule, slot, now)
+        if meds:
+            due[slot] = meds
     return due
+
+
+def meds_for_slot(schedule: dict, slot: str, now: datetime) -> list[dict]:
+    """Medicines for one slot on today's date: right weekday, course still running."""
+    today = DAYS[now.weekday()]
+    return [med for med in schedule["medicines"]
+            if slot in med["slots"]
+            and (med.get("days", "daily") == "daily" or today in med.get("days", []))
+            and still_active(med, schedule.get("start_date"), now)]
+
+
+def preview_message(schedule: dict, slot: str, now: datetime) -> str | None:
+    """Today's real reminder for one slot, sent now and marked as a test. Changes nothing."""
+    if slot not in schedule["slot_times"]:
+        raise SystemExit(f"Unknown slot {slot!r}; use one of {', '.join(schedule['slot_times'])}.")
+    meds = meds_for_slot(schedule, slot, now)
+    if not meds:
+        return None
+    return ("🧪 TEST PREVIEW (sent now, not at the scheduled time)\n\n"
+            + format_message(slot, meds, schedule["slot_times"][slot]))
 
 
 GREETINGS = {"morning": "Good morning!", "afternoon": "Good afternoon!",
@@ -309,6 +325,17 @@ def main() -> int:
               ("TWILIO_ACCOUNT_SID", "TWILIO_AUTH_TOKEN", "TWILIO_WHATSAPP_FROM", "REMINDER_TO"))
     creds = all(os.environ.get(k) for k in needed)
     dry_run = os.environ.get("DRY_RUN") == "1" or not creds
+
+    preview = os.environ.get("PREVIEW_SLOT", "none").strip()
+    if preview and preview != "none":
+        body = preview_message(schedule, preview, now)
+        if body is None:
+            print(f"Preview: no medicines in the {preview} slot today ({now:%a}). Nothing sent.")
+        elif dry_run:
+            print(f"[dry run] would send preview:\n{body}")
+        else:
+            print(f"Sent {preview} preview, {send_message(body, now)}")
+        return 0
 
     due = due_reminders(schedule, now)
     if not due:

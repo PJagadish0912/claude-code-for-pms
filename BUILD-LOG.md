@@ -139,3 +139,6 @@ One entry per working session: what I tried, what broke, what I decided.
 - Verification run: Drive tools available, push access confirmed with a dry-run push
   (nothing pushed), and it correctly reported "no change" (same file ID and modified time
   as the approved schedule). Runs daily at 09:37 IST.
+- **Preview button:** Run workflow → choose a time of day → today's real reminder for that slot
+  is sent now, marked "TEST PREVIEW". The schedule isn't touched, so no approval is bypassed.
+  24 tests pass.
