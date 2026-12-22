@@ -129,6 +129,10 @@ class ApprovalGate(unittest.TestCase):
         return subprocess.run([sys.executable, str(HERE / "send_reminders.py")],
                               env=env, capture_output=True, text=True)
 
+    def test_accepts_schedule_approved_by_merge(self):
+        result = self.run_script({**SCHEDULE, "status": "approved-by-merge"}, "2026-12-22T08:00")
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_refuses_unapproved_schedule(self):
         result = self.run_script({**SCHEDULE, "status": "proposed"}, "2026-12-22T08:00")
         self.assertNotEqual(result.returncode, 0)

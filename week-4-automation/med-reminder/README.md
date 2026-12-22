@@ -98,3 +98,14 @@ You should get "Test from the med-reminder demo" on WhatsApp.
   medicines in `{{2}}`). Real use needs your own approved template, e.g.
   "Time for your {{1}} medicines: {{2}}".
 - **Not built yet:** "reply 1 when taken" with an alert to a family member if there's no reply.
+
+## Daily Drive check (Claude reads the prescription, a human approves)
+A scheduled Claude task runs every morning and follows [`DRIVE-CHECK.md`](DRIVE-CHECK.md):
+1. Looks in a Google Drive folder for the latest prescription document.
+2. If it changed since the current schedule, reads it with the `prescription-reader` skill.
+3. Opens a **pull request** with the proposed `schedule.json`. Claude never merges.
+4. **Merging the pull request is the approval**; the reminders use it from the next slot.
+
+To set this up in your own fork: create a Drive folder, put its ID in `drive_folder_id` in
+`schedule.json`, and create a scheduled Claude Code task with the Google Drive connector that
+follows `DRIVE-CHECK.md`.

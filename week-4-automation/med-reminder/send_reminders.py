@@ -26,14 +26,17 @@ from zoneinfo import ZoneInfo
 
 HERE = Path(__file__).resolve().parent
 SLOT_MINUTES = 15
+APPROVED_STATUSES = ("approved", "approved-by-merge")
 DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
 
 
 def load_schedule(path: Path) -> dict:
     schedule = json.loads(path.read_text())
-    if schedule.get("status") != "approved":
+    # "approved": a human set it. "approved-by-merge": Claude proposed it in a pull request and
+    # a human merged it (Claude never merges). Anything else, e.g. "proposed", is refused.
+    if schedule.get("status") not in APPROVED_STATUSES:
         raise SystemExit(
-            f"Refusing to send: schedule status is {schedule.get('status')!r}, not 'approved'. "
+            f"Refusing to send: schedule status is {schedule.get('status')!r}, not approved. "
             "A human must check the schedule against the prescription and approve it first."
         )
     return schedule
