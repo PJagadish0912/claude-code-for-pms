@@ -74,3 +74,12 @@ One entry per working session: what I tried, what broke, what I decided.
   text); workflow uses this account's template ID; 18 tests pass.
 - **Lesson:** the vendor's public docs didn't match this account. One screenshot of the
   real console beat four rounds of guessing.
+
+## 2026-12-22: ✅ end to end works
+- Manual run at 12:47 IST: **green tick.** GitHub Actions → Python script → Twilio trial
+  template → WhatsApp on my phone.
+- Auth token that was pasted into a chat was rotated before this run.
+- Getting here took 8 runs. Each fix revealed the next blocker: trial blocks free text →
+  wrong number format → template not in this account → this trial uses its own sender
+  number and template, and allows no template variables.
+- **Next:** approve the sample schedule, receive a scheduled reminder, record the demo.
