@@ -103,3 +103,12 @@ One entry per working session: what I tried, what broke, what I decided.
   `schedule.json`. Medicines identical to the hand-made schedule; morning back to 08:00.
 - Tests caught that the repo-schedule check didn't know the new `approved-by-merge` status;
   fixed on `main` before opening the pull request.
+
+## 2026-12-22: ✅ first scheduled reminder delivered
+- Morning slot temporarily set to 13:00 IST. GitHub's scheduler started the run at **13:13**
+  (13 minutes late), still inside the 13:00 slot. The WhatsApp message arrived (confirmed by
+  the owner on their phone). The trial sends Twilio's own template text, not our wording.
+- That makes the whole chain work for real: prescription in Google Drive → Claude reads it →
+  human approves → GitHub Actions on a schedule → Twilio → WhatsApp.
+- **Lesson:** GitHub's free scheduler ran 13 minutes late; a run more than 15 minutes late
+  would have missed the slot. Fine for a demo, and documented as a limit.
