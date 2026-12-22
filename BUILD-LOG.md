@@ -83,3 +83,13 @@ One entry per working session: what I tried, what broke, what I decided.
   wrong number format → template not in this account → this trial uses its own sender
   number and template, and allows no template variables.
 - **Next:** approve the sample schedule, receive a scheduled reminder, record the demo.
+
+## 2026-12-22: Drive folder, Drive check and approval by pull request
+- **Built:** "Med Reminder Demo" Drive folder with the fake sample prescription; Claude read it
+  back through the Google Drive connector. `DRIVE-CHECK.md` holds the daily task's steps:
+  find the prescription, skip if unchanged, run `prescription-reader`, open a pull request.
+- **Approval moved to merge:** new status `approved-by-merge`; Claude opens the pull request,
+  the human merges. Claude never merges. 19 tests pass.
+- **Scheduled task:** "Daily prescription Drive check", 9:37 IST. Google Drive connector still
+  to be added in the task's settings by the owner.
+- **Open:** GitHub's scheduled run for the 13:00 test slot hadn't started by 13:09 IST.
