@@ -55,9 +55,8 @@ One entry per working session: what I tried, what broke, what I decided.
 - **Next:** set up Twilio sandbox + GitHub secrets, send the first real test message,
   record the demo.
 
-## 2026-12-22: first real WhatsApp message
-- Twilio sandbox joined from my own WhatsApp; 4 GitHub secrets + `MED_REMINDER_ENABLED` set.
-- Ran the workflow manually with "test message": **the WhatsApp message arrived.**
-  The full chain works: GitHub Actions → Python script → Twilio → my phone.
-- Scheduled runs fail on purpose until the schedule is approved (the safety gate working).
-- **Next:** approve the sample schedule, receive a real reminder, record the demo.
+## 2026-12-22: first WhatsApp test (in progress)
+- Twilio sandbox joined from my own WhatsApp (the sandbox's "join" reply arrived);
+  4 GitHub secrets + `MED_REMINDER_ENABLED` set.
+- First manual test run **failed** (red). The script only reported a generic HTTP error, so
+  I changed it to print Twilio's error code, message and fix link. Debugging next.
