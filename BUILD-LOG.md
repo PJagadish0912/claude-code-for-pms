@@ -133,3 +133,9 @@ One entry per working session: what I tried, what broke, what I decided.
   reminders on Telegram with the medicine names.
 - **Still open:** the daily task needs the Google Drive connector and this repo added in its
   settings; the first real Telegram reminder with medicines is due in the 20:00 slot tonight.
+
+## 2026-12-22: ✅ daily Drive check fixed
+- Owner added the Google Drive connector and this repo to the scheduled task's settings.
+- Verification run: Drive tools available, push access confirmed with a dry-run push
+  (nothing pushed), and it correctly reported "no change" (same file ID and modified time
+  as the approved schedule). Runs daily at 09:37 IST.
