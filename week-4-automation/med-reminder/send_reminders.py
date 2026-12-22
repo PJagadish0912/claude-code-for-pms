@@ -171,6 +171,25 @@ def _post(sid: str, token: str, payload: dict[str, str]) -> str:
         raise TwilioError(err.code, detail) from None
 
 
+def list_templates(sid: str, token: str) -> list[str]:
+    """Ask Twilio which content templates this account can use (shown when a template fails)."""
+    req = urllib.request.Request("https://content.twilio.com/v1/Content?PageSize=50")
+    req.add_header("Authorization", "Basic " + base64.b64encode(f"{sid}:{token}".encode()).decode())
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            contents = json.load(resp).get("contents", [])
+    except (urllib.error.URLError, ValueError) as err:
+        return [f"  (could not list templates: {err})"]
+    if not contents:
+        return ["  (this account has no templates; create one in Twilio's Content Template Builder)"]
+    lines = []
+    for c in contents:
+        kinds = ", ".join(c.get("types", {}))
+        text = next((v.get("body", "") for v in c.get("types", {}).values() if isinstance(v, dict)), "")
+        lines.append(f"  {c.get('sid')} | {c.get('friendly_name')} | {kinds} | vars {list(c.get('variables', {}))} | {text[:80]!r}")
+    return lines
+
+
 class TwilioError(Exception):
     def __init__(self, status: int, detail: dict):
         super().__init__(detail.get("message"))
@@ -186,6 +205,10 @@ class TwilioError(Exception):
             f"  Fields sent: {', '.join(fields)}",
             "Configuration check (values hidden):",
             *config_report(),
+            *(["Templates available in this account:",
+               *list_templates(os.environ["TWILIO_ACCOUNT_SID"].strip(),
+                               os.environ["TWILIO_AUTH_TOKEN"].strip())]
+              if self.detail.get("code") in (21655, 63016, 63027) else []),
         ])
 
 
