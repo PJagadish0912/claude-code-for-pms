@@ -1,14 +1,14 @@
 {
-  "status": "approved",
+  "status": "approved-by-merge",
   "demo_only": true,
   "timezone": "Asia/Kolkata",
   "slot_times": {
-    "morning": "13:00",
+    "morning": "08:00",
     "afternoon": "14:00",
     "night": "20:00",
     "bedtime": "22:00"
   },
-  "source": "prescription-sample.md",
+  "source": "SAMPLE prescription (fake, demo only)",
   "start_date": "2026-12-21",
   "start_date_source": "Date: 21/12/2026",
   "medicines": [
@@ -66,9 +66,10 @@
   "unclear": [
     {
       "source_text": "6. Syp. Cough linctus         2 tsp tds?? (illegible)",
-      "why": "The frequency is marked \"??\" and the line is marked illegible, so the dose and frequency cannot be relied on. No duration is given."
+      "why": "Frequency is marked \"tds??\" and the line is noted as illegible, so the dose and frequency cannot be confirmed. No duration is given."
     }
   ],
-  "_test_note": "TEMPORARY: morning moved from 08:00 to 13:00 IST on 22 Dec for a live test. Set back to 08:00.",
+  "source_drive_file_id": "14_8hz3AymWlXKn18VKb_JXpj3uvUREAKzmoQd4vAf6o",
+  "source_modified_time": "2026-12-22T07:36:38.409Z",
   "drive_folder_id": "1THFU7nCJu0L2p-GFzpFVuoKGtLfUZhex"
 }
