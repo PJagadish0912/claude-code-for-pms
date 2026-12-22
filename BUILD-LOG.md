@@ -42,3 +42,15 @@ One entry per working session: what I tried, what broke, what I decided.
 - **Known issues:** PRD items marked `inferred` upstream became regular stories; 16–27 TBDs
   per output is honest but heavy to read.
 - **Next:** rewrite design notes in my own words; test both skills on real notes.
+
+## 2026-12-22: medicine reminder demo (week 4 build, started early)
+- **Tried:** prescription → Claude skill → human-approved schedule → GitHub Actions →
+  Twilio → WhatsApp. Fake sample prescription only; my own number for testing.
+- **Decided:** the AI only proposes (status `proposed`); a human approves. Unclear and
+  "as needed" medicines are never scheduled. Workflow is off by default.
+- **What testing caught:** the skill's first run pointed out that my sender ignored course
+  durations, so reminders would never stop. Added start date + course-end logic and tests.
+- **Tested:** skill on a sample with traps (SOS, weekly dose, illegible line): all handled.
+  12 unit tests pass; dry runs for weekday, Sunday, bedtime and after course end.
+- **Next:** set up Twilio sandbox + GitHub secrets, send the first real test message,
+  record the demo.

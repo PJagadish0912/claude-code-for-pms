@@ -1,0 +1,44 @@
+# Medicine reminder demo: sends WhatsApp reminders from an approved schedule.json.
+# Off by default. To switch on: Settings → Secrets and variables → Actions →
+#   Variables: MED_REMINDER_ENABLED = true
+#   Secrets:   TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_WHATSAPP_FROM, REMINDER_TO
+# Demo only, not medical software. See week-4-automation/med-reminder/README.md.
+name: med-reminder
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"   # every 15 minutes (GitHub may delay scheduled runs)
+  workflow_dispatch:
+    inputs:
+      test_message:
+        description: "Send a test WhatsApp message now (no medicines involved)"
+        type: boolean
+        default: true
+
+concurrency:
+  group: med-reminder
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  remind:
+    if: vars.MED_REMINDER_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run tests
+        run: python -m unittest discover -s week-4-automation/med-reminder/tests
+      - name: Send reminders
+        env:
+          TWILIO_ACCOUNT_SID: ${{ secrets.TWILIO_ACCOUNT_SID }}
+          TWILIO_AUTH_TOKEN: ${{ secrets.TWILIO_AUTH_TOKEN }}
+          TWILIO_WHATSAPP_FROM: ${{ secrets.TWILIO_WHATSAPP_FROM }}
+          REMINDER_TO: ${{ secrets.REMINDER_TO }}
+          TEST_MESSAGE: ${{ github.event_name == 'workflow_dispatch' && inputs.test_message && '1' || '0' }}
+        run: python week-4-automation/med-reminder/send_reminders.py
