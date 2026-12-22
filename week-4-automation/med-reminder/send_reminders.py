@@ -1,9 +1,11 @@
-"""Send WhatsApp medicine reminders from an approved schedule.json (demo only).
+"""Send medicine reminders (Telegram or WhatsApp) from an approved schedule.json (demo only).
 
 Runs every 15 minutes (GitHub Actions). Each run handles the 15-minute slot it falls in,
 so a reminder at 08:00 is sent by the run that lands between 08:00 and 08:14.
 
 Standard library only. Configuration comes from environment variables:
+  TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID   if both are set, send on Telegram (free, full text)
+  otherwise WhatsApp via Twilio:
   TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN  Twilio credentials (GitHub secrets)
   TWILIO_WHATSAPP_FROM                   e.g. whatsapp:+14155238886 (the sandbox number)
   REMINDER_TO                            e.g. whatsapp:+91XXXXXXXXXX (your own number)
@@ -144,10 +146,22 @@ CONFIG_CHECKS = {
 }
 
 
+TELEGRAM_CHECKS = {
+    "TELEGRAM_BOT_TOKEN": (True, lambda v: ":" in v and v.split(":")[0].isdigit() and len(v) >= 40,
+                           "the token from @BotFather, like 123456789:AA..."),
+    "TELEGRAM_CHAT_ID": (True, lambda v: v.lstrip("-").isdigit(), "a number, e.g. 123456789"),
+}
+
+
+def use_telegram() -> bool:
+    return bool(os.environ.get("TELEGRAM_BOT_TOKEN", "").strip())
+
+
 def config_report() -> list[str]:
     """One line per setting: present / format OK. Never prints the values themselves."""
-    lines = []
-    for name, (required, ok, expected) in CONFIG_CHECKS.items():
+    checks = TELEGRAM_CHECKS if use_telegram() else CONFIG_CHECKS
+    lines = [f"  channel: {'Telegram' if use_telegram() else 'WhatsApp (Twilio)'}"]
+    for name, (required, ok, expected) in checks.items():
         raw = os.environ.get(name, "")
         value = raw.strip()
         if not value:
@@ -218,6 +232,33 @@ class TwilioError(Exception):
         ])
 
 
+def send_telegram(body: str) -> str:
+    """Send the full message text with the Telegram Bot API. Returns the message id."""
+    token = os.environ["TELEGRAM_BOT_TOKEN"].strip()
+    data = urllib.parse.urlencode({"chat_id": os.environ["TELEGRAM_CHAT_ID"].strip(),
+                                   "text": body}).encode()
+    request = urllib.request.Request(f"https://api.telegram.org/bot{token}/sendMessage", data=data)
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            return str(json.load(response)["result"]["message_id"])
+    except urllib.error.HTTPError as err:
+        try:
+            reason = json.load(err).get("description", "")
+        except ValueError:
+            reason = ""
+        hint = {401: "TELEGRAM_BOT_TOKEN is wrong: copy it again from @BotFather.",
+                400: "TELEGRAM_CHAT_ID is wrong, or you haven't sent your bot a message yet.",
+                403: "You blocked the bot, or never pressed Start in its chat."}.get(err.code, "")
+        raise SystemExit(f"Telegram refused the message (HTTP {err.code}): {reason}\n{hint}\n"
+                         "Configuration check (values hidden):\n" + "\n".join(config_report())) from None
+
+
+def send_message(body: str, now: datetime | None = None) -> str:
+    if use_telegram():
+        return "Telegram message " + send_telegram(body)
+    return "Twilio message " + send_whatsapp(body, now)
+
+
 def send_whatsapp(body: str, now: datetime | None = None) -> str:
     sid = os.environ["TWILIO_ACCOUNT_SID"].strip()
     token = os.environ["TWILIO_AUTH_TOKEN"].strip()
@@ -242,18 +283,19 @@ def main() -> int:
     print("\n".join(config_report()))
     if os.environ.get("TEST_MESSAGE") == "1":
         # Connection check: sends a fixed message, no schedule or medicine involved.
-        body = "Test from the med-reminder demo: WhatsApp connection works."
+        body = "Test from the med-reminder demo: the connection works."
         if os.environ.get("DRY_RUN") == "1":
             print(f"[dry run] would send test message:\n{body}")
         else:
-            print(f"Sent test message, Twilio message {send_whatsapp(body, datetime.now(ZoneInfo('Asia/Kolkata')))}")
+            print(f"Sent test message, {send_message(body, datetime.now(ZoneInfo('Asia/Kolkata')))}")
         return 0
 
     path = Path(os.environ.get("SCHEDULE", HERE / "schedule.json"))
     schedule = load_schedule(path)
     now = current_time(ZoneInfo(schedule.get("timezone", "Asia/Kolkata")))
-    creds = all(os.environ.get(k) for k in
-                ("TWILIO_ACCOUNT_SID", "TWILIO_AUTH_TOKEN", "TWILIO_WHATSAPP_FROM", "REMINDER_TO"))
+    needed = (TELEGRAM_CHECKS if use_telegram() else
+              ("TWILIO_ACCOUNT_SID", "TWILIO_AUTH_TOKEN", "TWILIO_WHATSAPP_FROM", "REMINDER_TO"))
+    creds = all(os.environ.get(k) for k in needed)
     dry_run = os.environ.get("DRY_RUN") == "1" or not creds
 
     due = due_reminders(schedule, now)
@@ -265,7 +307,7 @@ def main() -> int:
         if dry_run:
             print(f"[dry run] would send at {now:%a %H:%M}:\n{body}\n")
         else:
-            print(f"Sent {slot} reminder, Twilio message {send_whatsapp(body, now)}")
+            print(f"Sent {slot} reminder, {send_message(body, now)}")
     return 0
 
 

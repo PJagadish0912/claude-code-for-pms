@@ -159,8 +159,6 @@ class ApprovalGate(unittest.TestCase):
         self.assertIn("would send test message", result.stdout)
 
 
-if __name__ == "__main__":
-    unittest.main()
 
 
 class PhoneNumbers(unittest.TestCase):
@@ -178,3 +176,56 @@ class PhoneNumbers(unittest.TestCase):
         finally:
             for k, v in saved.items():
                 os.environ.pop(k, None) if v is None else os.environ.__setitem__(k, v)
+
+
+class Telegram(unittest.TestCase):
+    TOKEN = "123456789:" + "A" * 35
+
+    def setUp(self):
+        self.env = {k: os.environ.get(k) for k in ("TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID")}
+        os.environ["TELEGRAM_BOT_TOKEN"] = self.TOKEN
+        os.environ["TELEGRAM_CHAT_ID"] = "987654321"
+        self.sent = []
+
+        class FakeResponse:
+            def __enter__(s): return s
+            def __exit__(s, *a): return False
+            def read(s): return b'{"ok": true, "result": {"message_id": 42}}'
+
+        def fake_urlopen(request, timeout=0):
+            self.sent.append((request.full_url, request.data.decode()))
+            return FakeResponse()
+        self.real_urlopen = sr.urllib.request.urlopen
+        sr.urllib.request.urlopen = fake_urlopen
+
+    def tearDown(self):
+        sr.urllib.request.urlopen = self.real_urlopen
+        for k, v in self.env.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+
+    def test_sends_full_medicine_text_on_telegram(self):
+        body = sr.format_message("morning", [{"name": "Tab. Metformin 500 mg", "instructions": "after food"}])
+        self.assertEqual(sr.send_message(body), "Telegram message 42")
+        url, data = self.sent[0]
+        self.assertTrue(url.endswith("/sendMessage"))
+        self.assertIn("Metformin", sr.urllib.parse.unquote_plus(data))  # the real text, not a template
+        self.assertIn("chat_id=987654321", data)
+
+    def test_config_report_checks_telegram_and_hides_values(self):
+        report = "\n".join(sr.config_report())
+        self.assertIn("channel: Telegram", report)
+        self.assertIn("TELEGRAM_BOT_TOKEN: ok", report)
+        self.assertIn("TELEGRAM_CHAT_ID: ok", report)
+        self.assertNotIn(self.TOKEN, report)
+        self.assertNotIn("TWILIO", report)
+
+    def test_wrong_chat_id_is_reported(self):
+        os.environ["TELEGRAM_CHAT_ID"] = "@me"
+        self.assertIn("TELEGRAM_CHAT_ID: WRONG FORMAT", "\n".join(sr.config_report()))
+
+
+if __name__ == "__main__":
+    unittest.main()

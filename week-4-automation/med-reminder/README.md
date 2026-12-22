@@ -59,6 +59,13 @@ start date and course-end logic, covered by tests. [Second run](sample/reader-ru
 
 ## Try it yourself (about 20 minutes)
 
+**Choose a channel.** **Telegram (recommended, free):** the message shows the medicine names.
+Message @BotFather, send `/newbot`, then add two secrets: `TELEGRAM_BOT_TOKEN` (from BotFather)
+and `TELEGRAM_CHAT_ID` (your chat ID; send your bot a message first). If both are set, the
+script uses Telegram and skips steps 1 and 2's Twilio settings.
+**WhatsApp via Twilio:** works, but a free trial only sends Twilio's own template text, not the
+medicine names. Steps 1 and 2 below.
+
 **1. Twilio WhatsApp sandbox (10 min)**
 - Sign up at twilio.com (free trial).
 - In the Console, open **Messaging → Try it out → Send a WhatsApp message**.
@@ -84,6 +91,9 @@ You should get "Test from the med-reminder demo" on WhatsApp.
 **5. Wait for the next slot.** Reminders arrive within the 15-minute slot of each time.
 
 ## Honest limits
+- **Why Telegram:** this demo started on WhatsApp. Twilio's free trial blocked custom text,
+  so the phone showed a generic appointment template instead of the medicines. Telegram's
+  bot API is free and sends the full text, which is the whole point of the reminder.
 - **Sandbox rules ([Twilio docs](https://www.twilio.com/docs/whatsapp/sandbox)):** your
   sandbox "join" expires after 3 days; free-form messages only arrive within 24 hours of your
   last message to the sandbox. Before a demo, send the join message again. Real use needs an

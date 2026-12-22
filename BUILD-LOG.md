@@ -112,3 +112,11 @@ One entry per working session: what I tried, what broke, what I decided.
   human approves → GitHub Actions on a schedule → Twilio → WhatsApp.
 - **Lesson:** GitHub's free scheduler ran 13 minutes late; a run more than 15 minutes late
   would have missed the slot. Fine for a demo, and documented as a limit.
+
+## 2026-12-22: switched the message channel to Telegram
+- **Why:** the use case needs the medicine names in the message. Twilio's free trial only sends
+  its own template, and custom text needs a paid account. Telegram's bot API is free.
+- **Built:** `send_telegram` with the full message text; the script picks Telegram when its two
+  settings exist and falls back to Twilio otherwise. The configuration check covers both.
+  22 tests pass (3 new, with a fake Telegram server).
+- **Product call:** the content of the reminder matters more than which app it arrives in.
