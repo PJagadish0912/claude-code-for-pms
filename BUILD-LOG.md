@@ -120,3 +120,4 @@ One entry per working session: what I tried, what broke, what I decided.
   settings exist and falls back to Twilio otherwise. The configuration check covers both.
   22 tests pass (3 new, with a fake Telegram server).
 - **Product call:** the content of the reminder matters more than which app it arrives in.
+- **Telegram test message arrived** (confirmed by the owner). Free, and full custom text works.
