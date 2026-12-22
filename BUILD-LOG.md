@@ -93,3 +93,13 @@ One entry per working session: what I tried, what broke, what I decided.
 - **Scheduled task:** "Daily prescription Drive check", 9:37 IST. Google Drive connector still
   to be added in the task's settings by the owner.
 - **Open:** GitHub's scheduled run for the 13:00 test slot hadn't started by 13:09 IST.
+
+## 2026-12-22: first Drive check, run by hand
+- The scheduled task's first run stopped safely: no Google Drive connector and no repo push
+  access were attached to it. Nothing changed. Owner to add both in the task's settings.
+- Ran the same `DRIVE-CHECK.md` steps in the working session instead: found the sample in the
+  Drive folder, read it, ran `prescription-reader` in a fresh process, and opened
+  [pull request #1](https://github.com/PJagadish0912/claude-code-for-pms/pull/1) with only
+  `schedule.json`. Medicines identical to the hand-made schedule; morning back to 08:00.
+- Tests caught that the repo-schedule check didn't know the new `approved-by-merge` status;
+  fixed on `main` before opening the pull request.
