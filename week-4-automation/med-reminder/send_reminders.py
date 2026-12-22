@@ -122,7 +122,10 @@ def build_payload(body: str, now: datetime) -> dict[str, str]:
     content_sid = os.environ.get("TWILIO_CONTENT_SID")
     if content_sid:
         payload["ContentSid"] = content_sid
-        payload["ContentVariables"] = json.dumps(template_variables(body, now))
+        # Trial accounts send the template's default text and reject our own variables;
+        # set TWILIO_TEMPLATE_VARIABLES=1 with your own approved template to fill them.
+        if os.environ.get("TWILIO_TEMPLATE_VARIABLES") == "1":
+            payload["ContentVariables"] = json.dumps(template_variables(body, now))
     else:
         payload["Body"] = body
     return payload

@@ -96,8 +96,15 @@ class Payload(unittest.TestCase):
         self.assertEqual(payload["Body"], "hello")
         self.assertNotIn("ContentSid", payload)
 
-    def test_template_on_trial(self):
+    def test_trial_template_sends_no_variables(self):
         os.environ["TWILIO_CONTENT_SID"] = "HXtest"
+        payload = sr.build_payload("hello", at("2026-12-22T08:05"))
+        self.assertEqual(set(payload), {"From", "To", "ContentSid"})  # what the trial allows
+
+    def test_template_with_variables(self):
+        os.environ["TWILIO_CONTENT_SID"] = "HXtest"
+        os.environ["TWILIO_TEMPLATE_VARIABLES"] = "1"
+        self.addCleanup(os.environ.pop, "TWILIO_TEMPLATE_VARIABLES", None)
         body = sr.format_message("morning", SCHEDULE["medicines"][:2])
         payload = sr.build_payload(body, at("2026-12-22T08:05"))
         self.assertNotIn("Body", payload)  # trial accounts reject free text

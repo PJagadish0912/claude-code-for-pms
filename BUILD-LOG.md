@@ -67,3 +67,10 @@ One entry per working session: what I tried, what broke, what I decided.
   date and the medicines into the template's two placeholders. 15 tests pass.
 - **Lesson:** "it failed" isn't debuggable. Making the error visible on the run page was
   the step that unblocked this.
+- **More causes found (via screenshots of the Twilio Console):** this trial uses its own
+  sender number (not the +1 415 sandbox number from Twilio's guides) and its own template
+  ID; the trial's API sample sends only To, From and ContentSid, with no variables.
+- **Fixed:** template variables are now off by default (trial sends the template's default
+  text); workflow uses this account's template ID; 18 tests pass.
+- **Lesson:** the vendor's public docs didn't match this account. One screenshot of the
+  real console beat four rounds of guessing.
