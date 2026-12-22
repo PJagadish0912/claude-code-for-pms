@@ -153,5 +153,21 @@ def main() -> int:
     return 0
 
 
+def run() -> int:
+    """Run main(); on GitHub, also show any failure reason on the run's summary page."""
+    try:
+        return main()
+    except SystemExit as stop:
+        if isinstance(stop.code, str) and os.environ.get("GITHUB_ACTIONS") == "true":
+            print("::error title=med-reminder::" + stop.code.replace("\n", "%0A"))
+            summary = os.environ.get("GITHUB_STEP_SUMMARY")
+            if summary:
+                with open(summary, "a") as f:
+                    f.write("### ❌ med-reminder could not send\n\n```\n" + stop.code + "\n```\n")
+        raise
+    except KeyError as missing:
+        raise SystemExit(f"Missing setting: {missing}. Check the GitHub secret names.") from None
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(run())
