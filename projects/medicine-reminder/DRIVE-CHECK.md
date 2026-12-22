@@ -5,7 +5,7 @@ anyone can see exactly what the automation does. **Demo only. Fake sample prescr
 
 ## Inputs
 - Google Drive folder: **Med Reminder Demo** (folder ID in `drive_folder_id` in `schedule.json`).
-- Repo: `PJagadish0912/claude-code-for-pms`, file `week-4-automation/med-reminder/schedule.json`.
+- Repo: `PJagadish0912/claude-code-for-pms`, file `projects/medicine-reminder/schedule.json`.
 
 ## Steps
 1. **Find the prescription.** List files in the Drive folder. Use the most recently modified

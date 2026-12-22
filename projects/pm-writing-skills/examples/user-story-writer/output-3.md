@@ -1,6 +1,6 @@
 # User stories: Reschedule by SMS reply
 
-Source: week-1-setup/examples/user-story-writer/input-3-reschedule-request.md · Last updated: 2026-12-20
+Source: projects/pm-writing-skills/examples/user-story-writer/input-3-reschedule-request.md · Last updated: 2026-12-20
 
 ## Release slice
 A customer can move a booked appointment by replying to the booking confirmation SMS, and the dispatcher sees the change without taking a phone call.

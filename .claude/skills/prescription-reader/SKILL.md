@@ -26,7 +26,7 @@ before any reminder is sent. This is a demo of AI + automation, **not medical so
    "At bedtime" maps to the `bedtime` slot.
 5. **Keep instructions short and verbatim** ("after food", "at bedtime"). No new ones.
 6. **Always `status: "proposed"`.** Never write `"approved"`. Only the human changes that.
-   Exception: in the daily Drive check (`week-4-automation/med-reminder/DRIVE-CHECK.md`)
+   Exception: in the daily Drive check (`projects/medicine-reminder/DRIVE-CHECK.md`)
    write `"approved-by-merge"`, delivered **only** as a pull request: the human approves
    by merging it. Never merge, and never push a schedule straight to `main`.
 7. **Cite the source.** Each entry carries `source_text`: the exact line it came from.

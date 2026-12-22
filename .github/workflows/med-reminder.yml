@@ -3,7 +3,7 @@
 #   Variables: MED_REMINDER_ENABLED = true
 #   Secrets:   TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_WHATSAPP_FROM, REMINDER_TO,
 #              TWILIO_CONTENT_SID (trial accounts: the HX... template ID from Twilio)
-# Demo only, not medical software. See week-4-automation/med-reminder/README.md.
+# Demo only, not medical software. See projects/medicine-reminder/README.md.
 name: med-reminder
 
 on:
@@ -41,7 +41,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Run tests
-        run: python -m unittest discover -s week-4-automation/med-reminder/tests
+        run: python -m unittest discover -s projects/medicine-reminder/tests
       - name: Send reminders
         env:
           # Telegram (free, full medicine text). If these two are set, Twilio is not used.
@@ -58,4 +58,4 @@ jobs:
           TWILIO_CONTENT_SID: ${{ secrets.TWILIO_CONTENT_SID || 'HXfe5ab5f00277942d4d4200328b4d403c' }}
           TEST_MESSAGE: ${{ github.event_name == 'workflow_dispatch' && inputs.test_message && '1' || '0' }}
           PREVIEW_SLOT: ${{ github.event_name == 'workflow_dispatch' && inputs.preview || 'none' }}
-        run: python week-4-automation/med-reminder/send_reminders.py
+        run: python projects/medicine-reminder/send_reminders.py

@@ -22,6 +22,6 @@ You didn't give preferred times, so these are the skill's defaults (Asia/Kolkata
 - **Reminders won't stop on their own:** `send_reminders.py` never reads `duration`, so they would continue past 30 days or 8 weeks until someone edits the schedule.
 - **Build log not updated:** `CLAUDE.md` asks for a dated entry after each session. If you allow the edit, I'll add one covering this run and the duration gap.
 
-The schedule is in `week-4-automation/med-reminder/schedule.json`, with status `proposed`. No reminders have been sent.
+The schedule is in `projects/medicine-reminder/schedule.json`, with status `proposed`. No reminders have been sent.
 
 **Check every line against the prescription. To approve, change `status` to `approved` yourself.**

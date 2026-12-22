@@ -1,14 +1,14 @@
-# Week 1 · Setup: Claude Code as a PM
+# PM writing skills: PRD writer and user story writer
 
 **PM outcome:** a PRD and user stories for FieldFix's "technician on the way"
 notification, produced with two reusable Claude Code skills.
 
 ## Plan
 - [x] Repo structure, `CLAUDE.md` rules, build log, fictional product brief
-- [x] Skill: [`prd-writer`](../.claude/skills/prd-writer/SKILL.md) (messy notes → structured PRD, open questions flagged)
+- [x] Skill: [`prd-writer`](../../.claude/skills/prd-writer/SKILL.md) (messy notes → structured PRD, open questions flagged)
 - [x] Tested on 4 inputs across 3 versions, including notes from a process that never saw the skill ([results](examples/prd-writer/))
 - [ ] Test on notes written by a real person
-- [x] Skill: [`user-story-writer`](../.claude/skills/user-story-writer/SKILL.md) (feature → stories with acceptance criteria, INVEST check)
+- [x] Skill: [`user-story-writer`](../../.claude/skills/user-story-writer/SKILL.md) (feature → stories with acceptance criteria, INVEST check)
 - [x] Tested on 4 inputs, including two PRDs from `prd-writer` (notes → PRD → stories) ([results](examples/user-story-writer/))
 - [ ] Design notes (below), rewritten in my own words
 
@@ -16,7 +16,7 @@ notification, produced with two reusable Claude Code skills.
 1. Install [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) and clone this repo.
 2. Open a terminal in the repo folder and run `claude`.
 3. Paste your notes and ask: *"Use the prd-writer skill to turn these notes into a PRD."*
-   Or point it at a file: *"Write a PRD from week-1-setup/examples/prd-writer/input-1-tech-on-the-way.md."*
+   Or point it at a file: *"Write a PRD from projects/pm-writing-skills/examples/prd-writer/input-1-tech-on-the-way.md."*
 4. Review the **Assumptions** and **Open questions** first: that's where the skill puts
    everything it couldn't confirm from your notes.
 
@@ -25,7 +25,7 @@ To use it in another project, copy `.claude/skills/prd-writer/` into that projec
 
 ## How to try `user-story-writer`
 1. In the same `claude` session, ask: *"Use the user-story-writer skill on
-   week-1-setup/examples/prd-writer/output-1.md."* Or paste any feature description.
+   projects/pm-writing-skills/examples/prd-writer/output-1.md."* Or paste any feature description.
 2. Read the **Open questions** first: each names the stories it blocks, so the first
    question is the one that unblocks the most work.
 3. Chain them: notes → `prd-writer` → review the PRD → `user-story-writer` → review the stories.

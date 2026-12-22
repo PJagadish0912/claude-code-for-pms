@@ -1,6 +1,6 @@
 # User stories: Owner weekly business summary
 
-Source: `week-1-setup/examples/prd-writer/output-3.md` · Last updated: 2026-12-20
+Source: `projects/pm-writing-skills/examples/prd-writer/output-3.md` · Last updated: 2026-12-20
 
 ## Release slice
 Each owner gets one email a week that they can read on their phone. It shows 3 headline numbers, including what they are owed and how overdue it is, and links to the in-app dashboard. Owners can opt out. This follows the PRD's "fine-ish" compromise, which is not final.

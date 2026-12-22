@@ -1,4 +1,4 @@
-I've written the proposed schedule to `week-4-automation/med-reminder/schedule.json`. **It's a demo only, not medical advice**, and no reminders will be sent until you approve it.
+I've written the proposed schedule to `projects/medicine-reminder/schedule.json`. **It's a demo only, not medical advice**, and no reminders will be sent until you approve it.
 
 ## Reminders
 

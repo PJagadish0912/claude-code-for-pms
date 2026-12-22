@@ -1,6 +1,6 @@
 # User stories: Technician on the way notification
 
-Source: week-1-setup/examples/prd-writer/output-1.md · Last updated: 2026-12-20
+Source: projects/pm-writing-skills/examples/prd-writer/output-1.md · Last updated: 2026-12-20
 
 ## Release slice
 A business that has switched the feature on sends its customers a message with an ETA when the technician sets off and an update if they're delayed. The technician's location is shared only for that trip.

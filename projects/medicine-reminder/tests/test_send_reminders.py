@@ -1,4 +1,4 @@
-"""Tests for send_reminders.py. Run: python3 -m unittest discover week-4-automation/med-reminder/tests"""
+"""Tests for send_reminders.py. Run: python3 -m unittest discover projects/medicine-reminder/tests"""
 
 import json
 import os

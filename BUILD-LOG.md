@@ -147,3 +147,12 @@ One entry per working session: what I tried, what broke, what I decided.
 - **Decision (owner):** the goal is the public repo and the LinkedIn post, not running
   reminders for 30 days. Removed the workflow's 15-minute schedule and paused the daily Drive
   check. The manual **Run workflow** button still sends one preview for demos.
+
+## 2026-12-22: reorganised by project
+- **Why:** folders named by week read like a course; a recruiter should see finished projects.
+- **Moved** (history kept): `week-1-setup/` → `projects/pm-writing-skills/`,
+  `week-4-automation/med-reminder/` → `projects/medicine-reminder/`. Removed the empty week 2–3
+  placeholders (now "Coming next" in the README). Skills stay in `.claude/skills/` so Claude
+  Code still loads them. Older entries above keep their original paths.
+- **Checked:** a script found 0 broken links in every page; 24 tests pass; workflow paths updated.
+  Also stopped tracking Python cache files.
