@@ -142,3 +142,8 @@ One entry per working session: what I tried, what broke, what I decided.
 - **Preview button:** Run workflow → choose a time of day → today's real reminder for that slot
   is sent now, marked "TEST PREVIEW". The schedule isn't touched, so no approval is bypassed.
   24 tests pass.
+
+## 2026-12-22: switched off after the demo
+- **Decision (owner):** the goal is the public repo and the LinkedIn post, not running
+  reminders for 30 days. Removed the workflow's 15-minute schedule and paused the daily Drive
+  check. The manual **Run workflow** button still sends one preview for demos.

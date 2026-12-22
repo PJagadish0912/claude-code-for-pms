@@ -1,11 +1,18 @@
-# Medicine reminder demo: prescription → WhatsApp
+# Medicine reminder demo: prescription → Telegram (or WhatsApp)
 
 > ⚠️ **Demo only. Not medical software.** It shows how Claude Code, a Claude skill,
-> GitHub Actions and the WhatsApp API can be connected. Do not rely on it for anyone's health.
+> GitHub Actions and a messaging API can be connected. Do not rely on it for anyone's health.
 > Always follow the prescriber's and pharmacist's instructions.
 
 **PM outcome:** a working end-to-end flow (read a prescription, propose a schedule, a human
-approves it, reminders arrive on WhatsApp), built with guardrails a real product would need.
+approves it, reminders arrive on Telegram with the medicine names), built with guardrails a
+real product would need.
+
+**Status:** proven end to end on 22 Dec 2026 (see [BUILD-LOG.md](../../BUILD-LOG.md)), then
+switched off. Automatic reminders and the daily Drive check don't run in this repo. To see it
+work, use **Actions → med-reminder → Run workflow** and pick a time of day: it sends that
+slot's reminder once, marked as a test. To run it for real in your fork, uncomment the
+`schedule:` lines in `.github/workflows/med-reminder.yml`.
 
 ## How it works
 
@@ -16,7 +23,7 @@ Prescription (file or Google Drive)
 schedule.json  status: "proposed"   ← AI never approves
         │  a human checks every line, sets status: "approved"
         ▼
-GitHub Actions (every 15 min) → send_reminders.py → Twilio → WhatsApp
+GitHub Actions (every 15 min, when switched on) → send_reminders.py → Telegram (or Twilio WhatsApp)
 ```
 
 | Piece | File |

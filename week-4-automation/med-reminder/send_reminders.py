@@ -1,6 +1,6 @@
 """Send medicine reminders (Telegram or WhatsApp) from an approved schedule.json (demo only).
 
-Runs every 15 minutes (GitHub Actions). Each run handles the 15-minute slot it falls in,
+Runs every 15 minutes when the schedule is switched on (GitHub Actions). Each run handles the 15-minute slot it falls in,
 so a reminder at 08:00 is sent by the run that lands between 08:00 and 08:14.
 
 Standard library only. Configuration comes from environment variables:

@@ -7,9 +7,11 @@
 name: med-reminder
 
 on:
-  schedule:
-    - cron: "*/15 * * * *"   # every 15 minutes (GitHub may delay scheduled runs)
-  workflow_dispatch:
+  # Automatic reminders are OFF in this repo (it's a demo). To send reminders on schedule in
+  # your fork, uncomment the two lines below: every 15 minutes (GitHub may delay runs).
+  # schedule:
+  #   - cron: "*/15 * * * *"
+  workflow_dispatch:   # manual: Actions → med-reminder → Run workflow (preview or test)
     inputs:
       preview:
         description: "Send today's real reminder for one time of day now, marked as a test"
