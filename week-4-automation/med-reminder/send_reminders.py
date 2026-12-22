@@ -17,6 +17,7 @@ import base64
 import json
 import os
 import sys
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime
@@ -103,8 +104,23 @@ def send_whatsapp(body: str) -> str:
         f"https://api.twilio.com/2010-04-01/Accounts/{sid}/Messages.json", data=data
     )
     req.add_header("Authorization", "Basic " + base64.b64encode(f"{sid}:{token}".encode()).decode())
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        return json.load(resp)["sid"]
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            return json.load(resp)["sid"]
+    except urllib.error.HTTPError as err:
+        # Show Twilio's own reason (code, message, docs link); never the credentials.
+        try:
+            detail = json.load(err)
+        except ValueError:
+            detail = {}
+        raise SystemExit(
+            f"Twilio refused the message (HTTP {err.code}).\n"
+            f"  Twilio error code: {detail.get('code')}\n"
+            f"  Message: {detail.get('message')}\n"
+            f"  How to fix: {detail.get('more_info')}\n"
+            "  Common causes: a typo in a secret name or value, a missing 'whatsapp:' prefix, "
+            "or your sandbox join has expired (send the join message again)."
+        ) from None
 
 
 def main() -> int:
