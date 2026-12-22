@@ -2,14 +2,22 @@
   "status": "proposed",
   "demo_only": true,
   "timezone": "Asia/Kolkata",
-  "slot_times": {"morning": "08:00", "afternoon": "14:00", "night": "20:00", "bedtime": "22:00"},
+  "slot_times": {
+    "morning": "13:00",
+    "afternoon": "14:00",
+    "night": "20:00",
+    "bedtime": "22:00"
+  },
   "source": "prescription-sample.md",
   "start_date": "2026-12-21",
   "start_date_source": "Date: 21/12/2026",
   "medicines": [
     {
       "name": "Tab. Metformin 500 mg",
-      "slots": ["morning", "night"],
+      "slots": [
+        "morning",
+        "night"
+      ],
       "days": "daily",
       "instructions": "after food",
       "duration": "30 days",
@@ -17,7 +25,9 @@
     },
     {
       "name": "Tab. Amlodipine 5 mg",
-      "slots": ["morning"],
+      "slots": [
+        "morning"
+      ],
       "days": "daily",
       "instructions": "",
       "duration": "30 days",
@@ -25,7 +35,9 @@
     },
     {
       "name": "Tab. Atorvastatin 10 mg",
-      "slots": ["bedtime"],
+      "slots": [
+        "bedtime"
+      ],
       "days": "daily",
       "instructions": "at bedtime",
       "duration": "30 days",
@@ -33,8 +45,12 @@
     },
     {
       "name": "Cap. Vitamin D3 60,000 IU",
-      "slots": ["morning"],
-      "days": ["sun"],
+      "slots": [
+        "morning"
+      ],
+      "days": [
+        "sun"
+      ],
       "instructions": "after breakfast",
       "duration": "8 weeks",
       "source_text": "5. Cap. Vitamin D3 60,000 IU  once a week (Sunday) after breakfast  x 8 weeks"
@@ -52,5 +68,6 @@
       "source_text": "6. Syp. Cough linctus         2 tsp tds?? (illegible)",
       "why": "The frequency is marked \"??\" and the line is marked illegible, so the dose and frequency cannot be relied on. No duration is given."
     }
-  ]
+  ],
+  "_test_note": "TEMPORARY: morning moved from 08:00 to 13:00 IST on 22 Dec for a live test. Set back to 08:00."
 }
