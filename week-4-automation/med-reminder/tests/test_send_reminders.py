@@ -145,7 +145,7 @@ class ApprovalGate(unittest.TestCase):
 
     def test_repo_schedule_is_valid_and_demo_only(self):
         sample = json.loads((HERE / "schedule.json").read_text())
-        self.assertIn(sample["status"], ("proposed", "approved"))
+        self.assertIn(sample["status"], ("proposed", *sr.APPROVED_STATUSES))
         self.assertTrue(sample.get("demo_only"), "The repo schedule must be the demo sample.")
         for med in sample["medicines"]:
             self.assertTrue(set(med["slots"]) <= set(sample["slot_times"]), med["name"])
