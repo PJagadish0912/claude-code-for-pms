@@ -10,6 +10,10 @@ anyone can reuse them.
 
 > Status: 🚧 work in progress. Launching 19 Jan 2027.
 
+<a href="projects/medicine-reminder/"><img src="projects/medicine-reminder/demo.gif" alt="A medicine reminder from the demo arriving in Telegram, with the medicine names" width="260"></a>
+
+<sub>The [medicine reminder demo](projects/medicine-reminder/): Claude reads a prescription, a person approves the schedule, and the reminder arrives in Telegram (fake sample data).</sub>
+
 ## Who this is for
 Junior to mid-level product managers who want to use Claude Code in day-to-day PM work,
 and anyone curious what an AI-native PM workflow looks like in practice.
